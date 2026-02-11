@@ -13,7 +13,7 @@ export abstract class BasePage {
   protected abstract readonly pageUrl: string;
 
   async navigate(): Promise<void> {
-    const url = config.saucedemo.baseUrl + this.pageUrl;
+    const url = config.target.baseUrl + this.pageUrl;
     logger.debug({ requestId: this.requestId, url }, 'Navigating to page');
     await this.page.goto(url, { waitUntil: 'domcontentloaded' });
   }

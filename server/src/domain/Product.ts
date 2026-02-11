@@ -35,7 +35,7 @@ export function normalizeProduct(raw: RawProductData): Product {
     price,
     currency,
     productUrl: raw.productUrl,
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: raw.imageUrl,
   };
 }

@@ -25,8 +25,9 @@ export function ResultsPage() {
 
   const handleBuy = async (productId: string) => {
     setBuyingProductId(productId);
+    const productIndex = state.products.findIndex((p) => p.id === productId);
     try {
-      const requestId = await startPurchase(productId);
+      const requestId = await startPurchase(productId, productIndex, state.query);
       navigate(`/purchase/${requestId}`);
     } catch {
       setBuyingProductId(null);
@@ -40,7 +41,7 @@ export function ResultsPage() {
         <p>
           Found {state.products.length} product{state.products.length !== 1 ? 's' : ''} for
           &quot;{state.query}&quot;
-          {state.maxPrice !== undefined && ` (max $${state.maxPrice})`}
+          {state.maxPrice !== undefined && ` (max Rs. ${state.maxPrice})`}
         </p>
         <button className="btn btn-secondary" onClick={() => navigate('/')}>
           New Search

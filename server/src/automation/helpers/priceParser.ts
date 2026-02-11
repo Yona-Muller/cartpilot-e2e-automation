@@ -22,17 +22,19 @@ export function parsePrice(priceText: string): ParsedPrice {
     throw new PriceParseError(trimmed);
   }
 
-  // Detect currency — saucedemo uses $ only
-  let currency = Currency.USD;
+  // automationexercise.com uses "Rs. 500" format
+  let currency = Currency.INR;
   let numericPart = trimmed;
 
-  if (trimmed.startsWith('$')) {
-    currency = Currency.USD;
-    numericPart = trimmed.slice(1);
+  // Strip "Rs." or "Rs" prefix (case-insensitive)
+  const rsMatch = numericPart.match(/^Rs\.?\s*/i);
+  if (rsMatch) {
+    currency = Currency.INR;
+    numericPart = numericPart.slice(rsMatch[0].length);
   }
 
-  // Remove commas (e.g., "1,299.99")
-  numericPart = numericPart.replace(/,/g, '');
+  // Remove commas (e.g., "1,299")
+  numericPart = numericPart.replace(/,/g, '').trim();
 
   // Validate: must be a positive number pattern
   if (!/^\d+\.?\d*$/.test(numericPart)) {

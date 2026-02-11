@@ -28,7 +28,7 @@ export function SearchPage() {
       <div className="search-card">
         <h2>Search Products</h2>
         <p className="search-description">
-          Search products on Swag Labs via browser automation
+          Search products on Automation Exercise via browser automation
         </p>
         <form onSubmit={handleSubmit} className="search-form">
           <div className="form-group">
@@ -38,7 +38,7 @@ export function SearchPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g., backpack, sauce labs"
+              placeholder="e.g., tshirt, jeans, dress"
               required
               disabled={isLoading}
             />
@@ -50,9 +50,9 @@ export function SearchPage() {
               type="number"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="e.g., 30"
+              placeholder="e.g., 500"
               min="0"
-              step="0.01"
+              step="1"
               disabled={isLoading}
             />
           </div>

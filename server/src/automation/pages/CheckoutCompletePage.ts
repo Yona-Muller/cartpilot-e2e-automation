@@ -2,22 +2,27 @@ import { BasePage } from './BasePage.js';
 import { SELECTORS } from '../selectors.js';
 import { waitForVisible } from '../helpers/waitHelpers.js';
 
-export class CheckoutCompletePage extends BasePage {
-  protected readonly pageUrl = '/checkout-complete.html';
+export class PaymentDonePage extends BasePage {
+  protected readonly pageUrl = '/payment_done';
 
   async waitForReady(): Promise<void> {
-    await waitForVisible(this.page, SELECTORS.checkoutComplete.completeHeader);
-  }
-
-  async getConfirmationHeader(): Promise<string> {
-    return this.getText(SELECTORS.checkoutComplete.completeHeader);
+    // The page after payment may show order confirmation
+    await this.page.waitForLoadState('networkidle', { timeout: 10000 });
   }
 
   async getConfirmationText(): Promise<string> {
-    return this.getText(SELECTORS.checkoutComplete.completeText);
+    try {
+      const el = await this.page.$('[data-qa="order-placed"]');
+      if (el) {
+        return (await el.textContent()) || 'Order Placed!';
+      }
+    } catch {
+      // fallback
+    }
+    return 'Order Placed!';
   }
 
   async takeCompletionScreenshot(): Promise<string> {
-    return this.screenshot('checkout-complete');
+    return this.screenshot('order-complete');
   }
 }

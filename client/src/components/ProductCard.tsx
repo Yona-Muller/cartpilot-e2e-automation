@@ -18,7 +18,7 @@ export function ProductCard({ product, onBuy, isBuying }: ProductCardProps) {
       )}
       <div className="product-info">
         <h3 className="product-title">{product.title}</h3>
-        <p className="product-price">${product.price.toFixed(2)}</p>
+        <p className="product-price">Rs. {product.price}</p>
         <p className="product-source">Source: {product.source}</p>
       </div>
       <button

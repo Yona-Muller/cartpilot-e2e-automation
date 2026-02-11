@@ -8,9 +8,9 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 export interface Config {
   port: number;
   nodeEnv: string;
-  saucedemo: {
+  target: {
     baseUrl: string;
-    username: string;
+    email: string;
     password: string;
   };
   browser: {
@@ -23,20 +23,33 @@ export interface Config {
   };
   screenshotDir: string;
   logLevel: string;
-  shipping: {
+  account: {
+    name: string;
     firstName: string;
     lastName: string;
-    postalCode: string;
+    address: string;
+    city: string;
+    state: string;
+    zipcode: string;
+    country: string;
+    mobile: string;
+  };
+  payment: {
+    nameOnCard: string;
+    cardNumber: string;
+    cvc: string;
+    expiryMonth: string;
+    expiryYear: string;
   };
 }
 
 export const config: Config = Object.freeze({
   port: parseInt(process.env.PORT || '3001', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
-  saucedemo: {
-    baseUrl: process.env.SAUCEDEMO_BASE_URL || 'https://www.saucedemo.com',
-    username: process.env.SAUCEDEMO_USERNAME || 'standard_user',
-    password: process.env.SAUCEDEMO_PASSWORD || 'secret_sauce',
+  target: {
+    baseUrl: process.env.TARGET_BASE_URL || 'https://automationexercise.com',
+    email: process.env.TARGET_EMAIL || 'cartpilot_test@testmail.com',
+    password: process.env.TARGET_PASSWORD || 'CartPilot123!',
   },
   browser: {
     headless: process.env.BROWSER_HEADLESS !== 'false',
@@ -52,9 +65,22 @@ export const config: Config = Object.freeze({
     process.env.SCREENSHOT_DIR || './screenshots'
   ),
   logLevel: process.env.LOG_LEVEL || 'info',
-  shipping: {
-    firstName: process.env.SHIPPING_FIRST_NAME || 'Cart',
-    lastName: process.env.SHIPPING_LAST_NAME || 'Pilot',
-    postalCode: process.env.SHIPPING_POSTAL_CODE || '90210',
+  account: {
+    name: process.env.ACCOUNT_NAME || 'Cart Pilot',
+    firstName: process.env.ACCOUNT_FIRST_NAME || 'Cart',
+    lastName: process.env.ACCOUNT_LAST_NAME || 'Pilot',
+    address: process.env.ACCOUNT_ADDRESS || '123 Automation Ave',
+    city: process.env.ACCOUNT_CITY || 'Tel Aviv',
+    state: process.env.ACCOUNT_STATE || 'IL',
+    zipcode: process.env.ACCOUNT_ZIPCODE || '6100000',
+    country: process.env.ACCOUNT_COUNTRY || 'Israel',
+    mobile: process.env.ACCOUNT_MOBILE || '0501234567',
+  },
+  payment: {
+    nameOnCard: process.env.PAYMENT_NAME_ON_CARD || 'Cart Pilot',
+    cardNumber: process.env.PAYMENT_CARD_NUMBER || '4111111111111111',
+    cvc: process.env.PAYMENT_CVC || '123',
+    expiryMonth: process.env.PAYMENT_EXPIRY_MONTH || '12',
+    expiryYear: process.env.PAYMENT_EXPIRY_YEAR || '2030',
   },
 });

@@ -12,23 +12,18 @@ const purchaseService = new PurchaseService(progressEmitter);
 
 const purchaseSchema = z.object({
   productId: z.string().min(1, 'Product ID is required'),
-  shipping: z
-    .object({
-      firstName: z.string().optional(),
-      lastName: z.string().optional(),
-      postalCode: z.string().optional(),
-    })
-    .optional(),
+  productIndex: z.number().int().min(0).default(0),
+  searchQuery: z.string().min(1, 'Search query is required'),
 });
 
 // POST /api/purchase — initiate purchase (async)
 router.post('/', validateBody(purchaseSchema), (req, res) => {
   const requestId = req.requestId;
-  const { productId, shipping } = req.body;
+  const { productId, productIndex, searchQuery } = req.body;
 
   // Start purchase in background (do NOT await)
   purchaseService
-    .purchase({ requestId, productId, shipping })
+    .purchase({ requestId, productId, productIndex, searchQuery })
     .catch((err) => {
       logger.error({ requestId, err }, 'Purchase background task failed');
     });

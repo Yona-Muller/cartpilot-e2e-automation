@@ -1,6 +1,9 @@
-import pino from 'pino';
+import { createRequire } from 'module';
 import { config } from '../config/index.js';
 import { requestContext } from './requestContext.js';
+
+const require = createRequire(import.meta.url);
+const pino = require('pino') as typeof import('pino').default;
 
 const baseLogger = pino({
   level: config.logLevel,
@@ -18,7 +21,7 @@ export const logger = new Proxy(baseLogger, {
         const ctx = requestContext.getStore();
         if (ctx?.requestId) {
           const child = target.child({ requestId: ctx.requestId });
-          return (child as Record<string, Function>)[prop as string](...args);
+          return (child as unknown as Record<string, Function>)[prop as string](...args);
         }
         return (value as Function).apply(target, args);
       };

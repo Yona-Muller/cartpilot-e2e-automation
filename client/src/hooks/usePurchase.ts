@@ -3,7 +3,7 @@ import { initiatePurchase } from '../api/purchaseApi';
 import { useSSE } from './useSSE';
 
 interface UsePurchaseResult {
-  startPurchase: (productId: string) => Promise<string>;
+  startPurchase: (productId: string, productIndex: number, searchQuery: string) => Promise<string>;
   requestId: string | null;
   progress: ReturnType<typeof useSSE>['progress'];
   isConnected: boolean;
@@ -20,11 +20,15 @@ export function usePurchase(): UsePurchaseResult {
 
   const sse = useSSE(requestId);
 
-  const startPurchase = useCallback(async (productId: string): Promise<string> => {
+  const startPurchase = useCallback(async (
+    productId: string,
+    productIndex: number,
+    searchQuery: string
+  ): Promise<string> => {
     setIsInitiating(true);
     setInitError(null);
     try {
-      const response = await initiatePurchase(productId);
+      const response = await initiatePurchase(productId, productIndex, searchQuery);
       setRequestId(response.requestId);
       return response.requestId;
     } catch (err) {

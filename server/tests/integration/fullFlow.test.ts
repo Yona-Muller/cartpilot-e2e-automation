@@ -28,30 +28,49 @@ afterAll(async () => {
 });
 
 describe('Full E2E Flow', () => {
-  it('searches for products, initiates purchase, and gets screenshot', async () => {
-    // 1. Search for products
+  it('searches for products on automationexercise.com', async () => {
+    // 1. Search for products — the search happens ON the site via browser automation
     const searchRes = await fetch(`${baseUrl}/api/search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: 'backpack', maxPrice: 30 }),
+      body: JSON.stringify({ query: 'top', maxPrice: 1000 }),
     });
 
     expect(searchRes.ok).toBe(true);
     const searchData = await searchRes.json();
     expect(searchData.products.length).toBeGreaterThan(0);
 
-    const product = searchData.products.find(
-      (p: { id: string }) => p.id === 'sauce-labs-backpack'
-    );
-    expect(product).toBeDefined();
-    expect(product.price).toBe(29.99);
-    expect(product.title).toBe('Sauce Labs Backpack');
+    // Products should have INR prices and automationexercise.com source
+    const product = searchData.products[0];
+    expect(product.id).toBeDefined();
+    expect(product.title).toBeDefined();
+    expect(product.price).toBeGreaterThan(0);
+    expect(product.source).toBe('automationexercise.com');
+  }, 60000);
 
-    // 2. Initiate purchase
+  it('searches, initiates purchase, and gets screenshot', async () => {
+    // 1. Search for products
+    const searchRes = await fetch(`${baseUrl}/api/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'top' }),
+    });
+
+    expect(searchRes.ok).toBe(true);
+    const searchData = await searchRes.json();
+    expect(searchData.products.length).toBeGreaterThan(0);
+
+    const product = searchData.products[0];
+
+    // 2. Initiate purchase with productIndex and searchQuery
     const purchaseRes = await fetch(`${baseUrl}/api/purchase`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId: 'sauce-labs-backpack' }),
+      body: JSON.stringify({
+        productId: product.id,
+        productIndex: 0,
+        searchQuery: 'top',
+      }),
     });
 
     expect(purchaseRes.status).toBe(202);
@@ -64,8 +83,8 @@ describe('Full E2E Flow', () => {
 
     const finalProgress = await new Promise<Record<string, unknown>>((resolve, reject) => {
       const timeout = setTimeout(() => {
-        reject(new Error('SSE timed out after 90 seconds'));
-      }, 90000);
+        reject(new Error('SSE timed out after 120 seconds'));
+      }, 120000);
 
       fetch(sseUrl).then((res) => {
         const reader = res.body?.getReader();
@@ -125,5 +144,5 @@ describe('Full E2E Flow', () => {
     const filename = path.basename(screenshotUrl);
     const filePath = path.join(config.screenshotDir, filename);
     expect(fs.existsSync(filePath)).toBe(true);
-  }, 120000);
+  }, 180000);
 });

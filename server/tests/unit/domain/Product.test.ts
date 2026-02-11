@@ -10,90 +10,92 @@ import { Currency, SelectionPolicy } from '../../../src/domain/types.js';
 
 describe('slugify', () => {
   it('converts title to lowercase slug', () => {
-    expect(slugify('Sauce Labs Backpack')).toBe('sauce-labs-backpack');
+    expect(slugify('Blue Top')).toBe('blue-top');
   });
 
   it('handles special characters', () => {
-    expect(slugify('Test.allTheThings() T-Shirt (Red)')).toBe(
-      'testallthethings-t-shirt-red'
-    );
+    expect(slugify('Men Tshirt (Premium)')).toBe('men-tshirt-premium');
+  });
+
+  it('handles multiple spaces', () => {
+    expect(slugify('Fancy  Green  Top')).toBe('fancy-green-top');
   });
 });
 
 describe('normalizeProduct', () => {
   it('normalizes raw product data correctly', () => {
     const result = normalizeProduct({
-      titleText: 'Sauce Labs Backpack',
-      priceText: '$29.99',
-      imageUrl: 'https://example.com/img.png',
-      productUrl: 'https://www.saucedemo.com/inventory-item.html?id=4',
+      titleText: 'Blue Top',
+      priceText: 'Rs. 500',
+      imageUrl: 'https://automationexercise.com/get_product_picture/1',
+      productUrl: 'https://automationexercise.com/product_details/1',
     });
 
     expect(result).toEqual({
-      id: 'sauce-labs-backpack',
-      title: 'Sauce Labs Backpack',
-      price: 29.99,
-      currency: Currency.USD,
-      productUrl: 'https://www.saucedemo.com/inventory-item.html?id=4',
-      source: 'saucedemo.com',
-      imageUrl: 'https://example.com/img.png',
+      id: 'blue-top',
+      title: 'Blue Top',
+      price: 500,
+      currency: Currency.INR,
+      productUrl: 'https://automationexercise.com/product_details/1',
+      source: 'automationexercise.com',
+      imageUrl: 'https://automationexercise.com/get_product_picture/1',
     });
   });
 });
 
 const mockProducts: Product[] = [
   {
-    id: 'sauce-labs-backpack',
-    title: 'Sauce Labs Backpack',
-    price: 29.99,
-    currency: Currency.USD,
+    id: 'blue-top',
+    title: 'Blue Top',
+    price: 500,
+    currency: Currency.INR,
     productUrl: '',
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: '',
   },
   {
-    id: 'sauce-labs-bike-light',
-    title: 'Sauce Labs Bike Light',
-    price: 9.99,
-    currency: Currency.USD,
+    id: 'men-tshirt',
+    title: 'Men Tshirt',
+    price: 400,
+    currency: Currency.INR,
     productUrl: '',
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: '',
   },
   {
-    id: 'sauce-labs-onesie',
-    title: 'Sauce Labs Onesie',
-    price: 7.99,
-    currency: Currency.USD,
+    id: 'sleeveless-dress',
+    title: 'Sleeveless Dress',
+    price: 1000,
+    currency: Currency.INR,
     productUrl: '',
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: '',
   },
   {
-    id: 'sauce-labs-bolt-t-shirt',
-    title: 'Sauce Labs Bolt T-Shirt',
-    price: 15.99,
-    currency: Currency.USD,
+    id: 'stylish-dress',
+    title: 'Stylish Dress',
+    price: 1500,
+    currency: Currency.INR,
     productUrl: '',
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: '',
   },
   {
-    id: 'sauce-labs-fleece-jacket',
-    title: 'Sauce Labs Fleece Jacket',
-    price: 49.99,
-    currency: Currency.USD,
+    id: 'winter-top',
+    title: 'Winter Top',
+    price: 600,
+    currency: Currency.INR,
     productUrl: '',
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: '',
   },
   {
-    id: 'testallthethings-t-shirt-red',
-    title: 'Test.allTheThings() T-Shirt (Red)',
-    price: 15.99,
-    currency: Currency.USD,
+    id: 'fancy-green-top',
+    title: 'Fancy Green Top',
+    price: 700,
+    currency: Currency.INR,
     productUrl: '',
-    source: 'saucedemo.com',
+    source: 'automationexercise.com',
     imageUrl: '',
   },
 ];
@@ -104,34 +106,42 @@ describe('filterProducts', () => {
     expect(result).toHaveLength(6);
   });
 
-  it('filters by "backpack" returns one product', () => {
-    const result = filterProducts(mockProducts, 'backpack');
-    expect(result).toHaveLength(1);
-    expect(result[0].title).toBe('Sauce Labs Backpack');
+  it('filters by "top" returns three products', () => {
+    const result = filterProducts(mockProducts, 'top');
+    expect(result).toHaveLength(3);
+    expect(result.map((p) => p.id).sort()).toEqual([
+      'blue-top',
+      'fancy-green-top',
+      'winter-top',
+    ]);
   });
 
   it('filters case-insensitively', () => {
-    const result = filterProducts(mockProducts, 'BACKPACK');
-    expect(result).toHaveLength(1);
+    const result = filterProducts(mockProducts, 'TOP');
+    expect(result).toHaveLength(3);
   });
 
-  it('filters by "sauce" returns 5 Sauce Labs products', () => {
-    const result = filterProducts(mockProducts, 'sauce');
-    expect(result).toHaveLength(5);
+  it('filters by "dress" returns 2 dress products', () => {
+    const result = filterProducts(mockProducts, 'dress');
+    expect(result).toHaveLength(2);
   });
 
-  it('filters by maxPrice=10', () => {
-    const result = filterProducts(mockProducts, '', 10);
+  it('filters by maxPrice=500', () => {
+    const result = filterProducts(mockProducts, '', 500);
     expect(result).toHaveLength(2);
     expect(result.map((p) => p.id).sort()).toEqual([
-      'sauce-labs-bike-light',
-      'sauce-labs-onesie',
+      'blue-top',
+      'men-tshirt',
     ]);
   });
 
   it('combines query and maxPrice', () => {
-    const result = filterProducts(mockProducts, 'sauce', 10);
+    const result = filterProducts(mockProducts, 'top', 600);
     expect(result).toHaveLength(2);
+    expect(result.map((p) => p.id).sort()).toEqual([
+      'blue-top',
+      'winter-top',
+    ]);
   });
 
   it('returns empty array when no matches', () => {
@@ -143,17 +153,17 @@ describe('filterProducts', () => {
 describe('selectProduct', () => {
   it('CHEAPEST returns cheapest product', () => {
     const result = selectProduct(mockProducts, SelectionPolicy.CHEAPEST);
-    expect(result?.id).toBe('sauce-labs-onesie');
-    expect(result?.price).toBe(7.99);
+    expect(result?.id).toBe('men-tshirt');
+    expect(result?.price).toBe(400);
   });
 
   it('USER_SELECTED returns correct product', () => {
     const result = selectProduct(
       mockProducts,
       SelectionPolicy.USER_SELECTED,
-      'sauce-labs-backpack'
+      'blue-top'
     );
-    expect(result?.id).toBe('sauce-labs-backpack');
+    expect(result?.id).toBe('blue-top');
   });
 
   it('USER_SELECTED with invalid id returns null', () => {

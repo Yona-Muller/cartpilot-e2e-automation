@@ -2,16 +2,15 @@ import { config } from '../config/index.js';
 import { StepName } from '../domain/types.js';
 import { Product, filterProducts } from '../domain/Product.js';
 import { BrowserManager } from '../automation/BrowserManager.js';
-import { LoginPage } from '../automation/pages/LoginPage.js';
-import { InventoryPage } from '../automation/pages/InventoryPage.js';
+import { ProductsPage } from '../automation/pages/InventoryPage.js';
 import { ProgressEmitter } from './ProgressEmitter.js';
 import { withRetry } from '../automation/helpers/retry.js';
 import { logger } from '../logging/logger.js';
 
 const SEARCH_STEPS: StepName[] = [
   StepName.LAUNCHING_BROWSER,
-  StepName.LOGGING_IN,
-  StepName.NAVIGATING_TO_INVENTORY,
+  StepName.NAVIGATING_TO_PRODUCTS,
+  StepName.SEARCHING_PRODUCTS,
   StepName.SCRAPING_PRODUCTS,
   StepName.FILTERING_PRODUCTS,
   StepName.CLOSING_BROWSER,
@@ -37,28 +36,26 @@ export class SearchService {
       const page = await browserManager.newPage();
       this.progressEmitter.stepCompleted(requestId, StepName.LAUNCHING_BROWSER);
 
-      // 2. Login
-      this.progressEmitter.stepStarted(requestId, StepName.LOGGING_IN);
-      const loginPage = new LoginPage(page, requestId);
-      await loginPage.navigate();
-      await loginPage.waitForReady();
+      // 2. Navigate to products page
+      this.progressEmitter.stepStarted(requestId, StepName.NAVIGATING_TO_PRODUCTS);
+      const productsPage = new ProductsPage(page, requestId);
+      await productsPage.navigate();
+      await productsPage.waitForReady();
+      this.progressEmitter.stepCompleted(requestId, StepName.NAVIGATING_TO_PRODUCTS);
+
+      // 3. Type query in search box and submit ON THE SITE
+      this.progressEmitter.stepStarted(requestId, StepName.SEARCHING_PRODUCTS);
       await withRetry(
-        () => loginPage.login(config.saucedemo.username, config.saucedemo.password),
+        () => productsPage.searchProducts(query),
         { attempts: config.retry.attempts, baseDelayMs: config.retry.baseDelayMs },
-        { requestId, stepName: 'LOGGING_IN' }
+        { requestId, stepName: 'SEARCHING_PRODUCTS' }
       );
-      this.progressEmitter.stepCompleted(requestId, StepName.LOGGING_IN);
+      this.progressEmitter.stepCompleted(requestId, StepName.SEARCHING_PRODUCTS);
 
-      // 3. Navigate to inventory
-      this.progressEmitter.stepStarted(requestId, StepName.NAVIGATING_TO_INVENTORY);
-      const inventoryPage = new InventoryPage(page, requestId);
-      await inventoryPage.waitForReady();
-      this.progressEmitter.stepCompleted(requestId, StepName.NAVIGATING_TO_INVENTORY);
-
-      // 4. Scrape products
+      // 4. Scrape the search results from the DOM
       this.progressEmitter.stepStarted(requestId, StepName.SCRAPING_PRODUCTS);
       const allProducts = await withRetry(
-        () => inventoryPage.scrapeAllProducts(),
+        () => productsPage.scrapeProducts(),
         { attempts: config.retry.attempts, baseDelayMs: config.retry.baseDelayMs },
         { requestId, stepName: 'SCRAPING_PRODUCTS' }
       );
@@ -66,9 +63,11 @@ export class SearchService {
         totalScraped: allProducts.length,
       });
 
-      // 5. Filter products
+      // 5. Apply local maxPrice filter if specified
       this.progressEmitter.stepStarted(requestId, StepName.FILTERING_PRODUCTS);
-      const filtered = filterProducts(allProducts, query, maxPrice);
+      const filtered = maxPrice !== undefined
+        ? filterProducts(allProducts, '', maxPrice)
+        : allProducts;
       this.progressEmitter.stepCompleted(requestId, StepName.FILTERING_PRODUCTS, {
         totalFiltered: filtered.length,
       });
@@ -85,7 +84,6 @@ export class SearchService {
       const error = err instanceof Error ? err : new Error(String(err));
       logger.error({ requestId, err: error }, 'Search failed');
 
-      // Fail the current step if identifiable
       const progress = this.progressEmitter.getProgress(requestId);
       if (progress?.currentStep) {
         this.progressEmitter.stepFailed(requestId, progress.currentStep, error.message);
