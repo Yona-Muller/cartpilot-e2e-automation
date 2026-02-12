@@ -25,20 +25,20 @@ describe('slugify', () => {
 describe('normalizeProduct', () => {
   it('normalizes raw product data correctly', () => {
     const result = normalizeProduct({
-      titleText: 'Blue Top',
-      priceText: 'Rs. 500',
-      imageUrl: 'https://automationexercise.com/get_product_picture/1',
-      productUrl: 'https://automationexercise.com/product_details/1',
+      titleText: 'Wireless Headphones',
+      priceText: '$79.99',
+      imageUrl: 'https://images.unsplash.com/photo-headphones',
+      productUrl: 'https://navo-cart.vercel.app/product/prod-elec-001',
     });
 
     expect(result).toEqual({
-      id: 'blue-top',
-      title: 'Blue Top',
-      price: 500,
-      currency: Currency.INR,
-      productUrl: 'https://automationexercise.com/product_details/1',
-      source: 'automationexercise.com',
-      imageUrl: 'https://automationexercise.com/get_product_picture/1',
+      id: 'wireless-headphones',
+      title: 'Wireless Headphones',
+      price: 79.99,
+      currency: Currency.USD,
+      productUrl: 'https://navo-cart.vercel.app/product/prod-elec-001',
+      source: 'navo-cart.vercel.app',
+      imageUrl: 'https://images.unsplash.com/photo-headphones',
     });
   });
 });
@@ -47,55 +47,55 @@ const mockProducts: Product[] = [
   {
     id: 'blue-top',
     title: 'Blue Top',
-    price: 500,
-    currency: Currency.INR,
+    price: 29.99,
+    currency: Currency.USD,
     productUrl: '',
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: '',
   },
   {
     id: 'men-tshirt',
     title: 'Men Tshirt',
-    price: 400,
-    currency: Currency.INR,
+    price: 19.99,
+    currency: Currency.USD,
     productUrl: '',
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: '',
   },
   {
     id: 'sleeveless-dress',
     title: 'Sleeveless Dress',
-    price: 1000,
-    currency: Currency.INR,
+    price: 49.99,
+    currency: Currency.USD,
     productUrl: '',
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: '',
   },
   {
     id: 'stylish-dress',
     title: 'Stylish Dress',
-    price: 1500,
-    currency: Currency.INR,
+    price: 89.99,
+    currency: Currency.USD,
     productUrl: '',
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: '',
   },
   {
     id: 'winter-top',
     title: 'Winter Top',
-    price: 600,
-    currency: Currency.INR,
+    price: 34.99,
+    currency: Currency.USD,
     productUrl: '',
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: '',
   },
   {
     id: 'fancy-green-top',
     title: 'Fancy Green Top',
-    price: 700,
-    currency: Currency.INR,
+    price: 39.99,
+    currency: Currency.USD,
     productUrl: '',
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: '',
   },
 ];
@@ -126,8 +126,8 @@ describe('filterProducts', () => {
     expect(result).toHaveLength(2);
   });
 
-  it('filters by maxPrice=500', () => {
-    const result = filterProducts(mockProducts, '', 500);
+  it('filters by maxPrice=29.99', () => {
+    const result = filterProducts(mockProducts, '', 29.99);
     expect(result).toHaveLength(2);
     expect(result.map((p) => p.id).sort()).toEqual([
       'blue-top',
@@ -136,7 +136,7 @@ describe('filterProducts', () => {
   });
 
   it('combines query and maxPrice', () => {
-    const result = filterProducts(mockProducts, 'top', 600);
+    const result = filterProducts(mockProducts, 'top', 34.99);
     expect(result).toHaveLength(2);
     expect(result.map((p) => p.id).sort()).toEqual([
       'blue-top',
@@ -154,7 +154,7 @@ describe('selectProduct', () => {
   it('CHEAPEST returns cheapest product', () => {
     const result = selectProduct(mockProducts, SelectionPolicy.CHEAPEST);
     expect(result?.id).toBe('men-tshirt');
-    expect(result?.price).toBe(400);
+    expect(result?.price).toBe(19.99);
   });
 
   it('USER_SELECTED returns correct product', () => {

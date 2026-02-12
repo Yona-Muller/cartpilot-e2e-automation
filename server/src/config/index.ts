@@ -24,7 +24,6 @@ export interface Config {
   screenshotDir: string;
   logLevel: string;
   account: {
-    name: string;
     firstName: string;
     lastName: string;
     address: string;
@@ -32,14 +31,12 @@ export interface Config {
     state: string;
     zipcode: string;
     country: string;
-    mobile: string;
   };
   payment: {
     nameOnCard: string;
     cardNumber: string;
-    cvc: string;
-    expiryMonth: string;
-    expiryYear: string;
+    cvv: string;
+    expiry: string;
   };
 }
 
@@ -47,7 +44,7 @@ export const config: Config = Object.freeze({
   port: parseInt(process.env.PORT || '3001', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   target: {
-    baseUrl: process.env.TARGET_BASE_URL || 'https://automationexercise.com',
+    baseUrl: process.env.TARGET_BASE_URL || 'https://navo-cart.vercel.app',
     email: process.env.TARGET_EMAIL || 'cartpilot_test@testmail.com',
     password: process.env.TARGET_PASSWORD || 'CartPilot123!',
   },
@@ -66,21 +63,18 @@ export const config: Config = Object.freeze({
   ),
   logLevel: process.env.LOG_LEVEL || 'info',
   account: {
-    name: process.env.ACCOUNT_NAME || 'Cart Pilot',
     firstName: process.env.ACCOUNT_FIRST_NAME || 'Cart',
     lastName: process.env.ACCOUNT_LAST_NAME || 'Pilot',
     address: process.env.ACCOUNT_ADDRESS || '123 Automation Ave',
     city: process.env.ACCOUNT_CITY || 'Tel Aviv',
     state: process.env.ACCOUNT_STATE || 'IL',
     zipcode: process.env.ACCOUNT_ZIPCODE || '6100000',
-    country: process.env.ACCOUNT_COUNTRY || 'Israel',
-    mobile: process.env.ACCOUNT_MOBILE || '0501234567',
+    country: process.env.ACCOUNT_COUNTRY || 'US',
   },
   payment: {
     nameOnCard: process.env.PAYMENT_NAME_ON_CARD || 'Cart Pilot',
     cardNumber: process.env.PAYMENT_CARD_NUMBER || '4111111111111111',
-    cvc: process.env.PAYMENT_CVC || '123',
-    expiryMonth: process.env.PAYMENT_EXPIRY_MONTH || '12',
-    expiryYear: process.env.PAYMENT_EXPIRY_YEAR || '2030',
+    cvv: process.env.PAYMENT_CVV || '123',
+    expiry: process.env.PAYMENT_EXPIRY || '12/30',
   },
 });

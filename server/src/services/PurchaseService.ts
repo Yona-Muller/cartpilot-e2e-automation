@@ -5,8 +5,7 @@ import { LoginPage } from '../automation/pages/LoginPage.js';
 import { ProductsPage } from '../automation/pages/InventoryPage.js';
 import { CartPage } from '../automation/pages/CartPage.js';
 import { CheckoutPage } from '../automation/pages/CheckoutStepOnePage.js';
-import { PaymentPage } from '../automation/pages/CheckoutStepTwoPage.js';
-import { PaymentDonePage } from '../automation/pages/CheckoutCompletePage.js';
+import { OrderConfirmationPage } from '../automation/pages/CheckoutCompletePage.js';
 import { ProgressEmitter } from './ProgressEmitter.js';
 import { withRetry } from '../automation/helpers/retry.js';
 import { logger } from '../logging/logger.js';
@@ -21,7 +20,6 @@ const PURCHASE_STEPS: StepName[] = [
   StepName.ADDING_TO_CART,
   StepName.NAVIGATING_TO_CART,
   StepName.PROCEEDING_TO_CHECKOUT,
-  StepName.PLACING_ORDER,
   StepName.FILLING_PAYMENT,
   StepName.COMPLETING_ORDER,
   StepName.TAKING_SCREENSHOT,
@@ -60,13 +58,17 @@ export class PurchaseService {
       const page = await browserManager.newPage();
       this.progressEmitter.stepCompleted(requestId, StepName.LAUNCHING_BROWSER);
 
-      // 2. Create account (signup)
+      // 2. Create account (register)
       this.progressEmitter.stepStarted(requestId, StepName.CREATING_ACCOUNT);
       const loginPage = new LoginPage(page, requestId);
-      await loginPage.navigate();
-      await loginPage.waitForReady();
-      await loginPage.signup(config.account.name, uniqueEmail);
-      await loginPage.fillSignupForm();
+      await loginPage.navigateToRegister();
+      await loginPage.waitForRegisterReady();
+      await loginPage.register(
+        config.account.firstName,
+        config.account.lastName,
+        uniqueEmail,
+        config.target.password
+      );
       this.progressEmitter.stepCompleted(requestId, StepName.CREATING_ACCOUNT);
 
       // 3. Verify logged in
@@ -77,7 +79,7 @@ export class PurchaseService {
       }
       this.progressEmitter.stepCompleted(requestId, StepName.LOGGING_IN);
 
-      // 4. Navigate to products
+      // 4. Navigate to products (home page)
       this.progressEmitter.stepStarted(requestId, StepName.NAVIGATING_TO_PRODUCTS);
       const productsPage = new ProductsPage(page, requestId);
       await productsPage.navigate();
@@ -92,7 +94,7 @@ export class PurchaseService {
         found: products.length,
       });
 
-      // 6. Select the product
+      // 6. Select the product — click on it to go to detail page
       this.progressEmitter.stepStarted(requestId, StepName.SELECTING_PRODUCT);
       const targetProduct = products.find((p) => p.id === productId);
       const targetIndex = targetProduct
@@ -102,14 +104,15 @@ export class PurchaseService {
         throw new Error(`No products found for search "${searchQuery}"`);
       }
       const selectedProduct = products[targetIndex] || products[0];
+      await productsPage.clickProduct(targetIndex >= 0 ? targetIndex : 0);
       this.progressEmitter.stepCompleted(requestId, StepName.SELECTING_PRODUCT, {
         product: selectedProduct.title,
       });
 
-      // 7. Add to cart
+      // 7. Add to cart from product detail page
       this.progressEmitter.stepStarted(requestId, StepName.ADDING_TO_CART);
       await withRetry(
-        () => productsPage.addToCartByIndex(targetIndex >= 0 ? targetIndex : 0),
+        () => productsPage.addToCartFromDetail(),
         { attempts: config.retry.attempts, baseDelayMs: config.retry.baseDelayMs },
         { requestId, stepName: 'ADDING_TO_CART' }
       );
@@ -117,47 +120,42 @@ export class PurchaseService {
 
       // 8. Navigate to cart
       this.progressEmitter.stepStarted(requestId, StepName.NAVIGATING_TO_CART);
-      await productsPage.clickViewCart();
+      await productsPage.goToCart();
       const cartPage = new CartPage(page, requestId);
       await cartPage.waitForReady();
       this.progressEmitter.stepCompleted(requestId, StepName.NAVIGATING_TO_CART);
 
-      // 9. Proceed to checkout
+      // 9. Proceed to checkout — fill shipping form (step 1)
       this.progressEmitter.stepStarted(requestId, StepName.PROCEEDING_TO_CHECKOUT);
       await cartPage.proceedToCheckout();
-      this.progressEmitter.stepCompleted(requestId, StepName.PROCEEDING_TO_CHECKOUT);
-
-      // 10. Place order (checkout page - review address and click Place Order)
-      this.progressEmitter.stepStarted(requestId, StepName.PLACING_ORDER);
       const checkoutPage = new CheckoutPage(page, requestId);
       await checkoutPage.waitForReady();
-      await checkoutPage.addComment('Order placed via CartPilot automation');
-      await checkoutPage.placeOrder();
-      this.progressEmitter.stepCompleted(requestId, StepName.PLACING_ORDER);
+      await checkoutPage.fillShippingForm();
+      await checkoutPage.submitShipping();
+      this.progressEmitter.stepCompleted(requestId, StepName.PROCEEDING_TO_CHECKOUT);
 
-      // 11. Fill payment details
+      // 10. Fill payment details (step 2)
       this.progressEmitter.stepStarted(requestId, StepName.FILLING_PAYMENT);
-      const paymentPage = new PaymentPage(page, requestId);
-      await paymentPage.waitForReady();
-      await paymentPage.fillPaymentDetails();
+      await checkoutPage.fillPaymentForm();
+      await checkoutPage.submitPayment();
       this.progressEmitter.stepCompleted(requestId, StepName.FILLING_PAYMENT);
 
-      // 12. Complete order (submit payment)
+      // 11. Review and confirm order (step 3)
       this.progressEmitter.stepStarted(requestId, StepName.COMPLETING_ORDER);
-      await paymentPage.pay();
+      await checkoutPage.confirmOrder();
       this.progressEmitter.stepCompleted(requestId, StepName.COMPLETING_ORDER);
 
-      // 13. Take screenshot of confirmation
+      // 12. Take screenshot of confirmation
       this.progressEmitter.stepStarted(requestId, StepName.TAKING_SCREENSHOT);
-      const donePage = new PaymentDonePage(page, requestId);
-      await donePage.waitForReady();
-      const confirmationText = await donePage.getConfirmationText();
-      const screenshotFilename = await donePage.takeCompletionScreenshot();
+      const confirmationPage = new OrderConfirmationPage(page, requestId);
+      await confirmationPage.waitForReady();
+      const confirmationText = await confirmationPage.getConfirmationText();
+      const screenshotFilename = await confirmationPage.takeCompletionScreenshot();
       this.progressEmitter.stepCompleted(requestId, StepName.TAKING_SCREENSHOT, {
         screenshotFilename,
       });
 
-      // 14. Close browser
+      // 13. Close browser
       this.progressEmitter.stepStarted(requestId, StepName.CLOSING_BROWSER);
       await browserManager.close();
       this.progressEmitter.stepCompleted(requestId, StepName.CLOSING_BROWSER);

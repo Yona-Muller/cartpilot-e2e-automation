@@ -35,7 +35,7 @@ export function normalizeProduct(raw: RawProductData): Product {
     price,
     currency,
     productUrl: raw.productUrl,
-    source: 'automationexercise.com',
+    source: 'navo-cart.vercel.app',
     imageUrl: raw.imageUrl,
   };
 }

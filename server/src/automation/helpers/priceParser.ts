@@ -22,18 +22,15 @@ export function parsePrice(priceText: string): ParsedPrice {
     throw new PriceParseError(trimmed);
   }
 
-  // automationexercise.com uses "Rs. 500" format
-  let currency = Currency.INR;
+  // NovaCart uses "$XX.XX" format
   let numericPart = trimmed;
 
-  // Strip "Rs." or "Rs" prefix (case-insensitive)
-  const rsMatch = numericPart.match(/^Rs\.?\s*/i);
-  if (rsMatch) {
-    currency = Currency.INR;
-    numericPart = numericPart.slice(rsMatch[0].length);
+  // Strip "$" prefix
+  if (numericPart.startsWith('$')) {
+    numericPart = numericPart.slice(1);
   }
 
-  // Remove commas (e.g., "1,299")
+  // Remove commas (e.g., "1,299.99")
   numericPart = numericPart.replace(/,/g, '').trim();
 
   // Validate: must be a positive number pattern
@@ -46,5 +43,5 @@ export function parsePrice(priceText: string): ParsedPrice {
     throw new PriceParseError(trimmed);
   }
 
-  return { price, currency };
+  return { price, currency: Currency.USD };
 }

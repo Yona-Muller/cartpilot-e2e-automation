@@ -6,50 +6,39 @@ import { config } from '../../config/index.js';
 import { logger } from '../../logging/logger.js';
 
 export class ProductsPage extends BasePage {
-  protected readonly pageUrl = '/products';
+  protected readonly pageUrl = '/';
 
   async waitForReady(): Promise<void> {
-    await waitForVisible(this.page, SELECTORS.products.featuresItems);
-  }
-
-  async dismissConsentIfPresent(): Promise<void> {
-    try {
-      const consent = await this.page.$(SELECTORS.consent.consentButton);
-      if (consent) {
-        await consent.click();
-        await this.page.waitForTimeout(500);
-      }
-    } catch {
-      // No consent overlay, continue
-    }
+    await waitForVisible(this.page, SELECTORS.products.productGrid);
   }
 
   async searchProducts(query: string): Promise<void> {
-    await this.dismissConsentIfPresent();
-    await this.fill(SELECTORS.products.searchInput, query);
-    await this.click(SELECTORS.products.searchButton);
+    await this.fill(SELECTORS.header.searchInput, query);
+    await this.click(SELECTORS.header.searchSubmit);
     await this.page.waitForLoadState('networkidle', { timeout: 15000 });
     logger.info({ requestId: this.requestId, query }, 'Search submitted on site');
   }
 
   async scrapeProducts(): Promise<Product[]> {
-    await waitForVisible(this.page, SELECTORS.products.featuresItems);
+    await waitForVisible(this.page, SELECTORS.products.productGrid);
 
     const rawProducts: RawProductData[] = await this.page.$$eval(
       SELECTORS.products.productCard,
       (cards, baseUrl) => {
         return cards.map((card) => {
-          const infoEl = card.querySelector('.productinfo');
-          const nameEl = infoEl?.querySelector('p');
-          const priceEl = infoEl?.querySelector('h2');
-          const imgEl = infoEl?.querySelector('img') as HTMLImageElement | null;
-          const linkEl = card.querySelector('a[href*="/product_details/"]') as HTMLAnchorElement | null;
+          const titleEl = card.querySelector('[data-testid="product-title"]');
+          const priceEl = card.querySelector('[data-testid="product-price"]');
+          const imgEl = card.querySelector('[data-testid="product-image"]') as HTMLImageElement | null;
+
+          // The product card links to /product/:id
+          const linkEl = card as HTMLAnchorElement;
+          const href = linkEl.getAttribute('href') || linkEl.closest('a')?.getAttribute('href') || '';
 
           return {
-            titleText: nameEl?.textContent?.trim() || '',
+            titleText: titleEl?.textContent?.trim() || '',
             priceText: priceEl?.textContent?.trim() || '',
             imageUrl: imgEl?.src || '',
-            productUrl: linkEl ? (baseUrl + linkEl.getAttribute('href')) : baseUrl,
+            productUrl: href ? (baseUrl + href) : baseUrl,
           };
         });
       },
@@ -61,31 +50,25 @@ export class ProductsPage extends BasePage {
       .map(normalizeProduct);
   }
 
-  async addToCartByIndex(index: number): Promise<void> {
-    // Hover to reveal overlay, then click the overlay add-to-cart button
+  async clickProduct(index: number): Promise<void> {
     const cards = this.page.locator(SELECTORS.products.productCard);
     const card = cards.nth(index);
-    await card.hover();
-    const addBtn = card.locator('.product-overlay .add-to-cart');
-    await addBtn.click();
-
-    // Wait for modal
-    await waitForVisible(this.page, SELECTORS.cartModal.modal);
-    logger.info({ requestId: this.requestId, index }, 'Product added to cart');
-  }
-
-  async clickContinueShopping(): Promise<void> {
-    await this.click(SELECTORS.cartModal.continueButton);
-    await this.page.waitForTimeout(300);
-  }
-
-  async clickViewCart(): Promise<void> {
-    await this.click(SELECTORS.cartModal.viewCartLink);
+    await card.click();
     await this.page.waitForLoadState('networkidle', { timeout: 10000 });
+    logger.info({ requestId: this.requestId, index }, 'Clicked on product card');
+  }
+
+  async addToCartFromDetail(): Promise<void> {
+    await waitForVisible(this.page, SELECTORS.productDetail.addToCartBtn);
+    await this.click(SELECTORS.productDetail.addToCartBtn);
+
+    // Wait for "Added to cart!" confirmation message
+    await waitForVisible(this.page, SELECTORS.productDetail.addedMessage, 5000);
+    logger.info({ requestId: this.requestId }, 'Product added to cart from detail page');
   }
 
   async goToCart(): Promise<void> {
-    await this.click(SELECTORS.nav.cartLink);
+    await this.click(SELECTORS.header.cartIcon);
     await this.page.waitForLoadState('networkidle', { timeout: 10000 });
   }
 }

@@ -6,20 +6,20 @@ import { Currency } from '../../../src/domain/types.js';
 const mockProduct: Product = {
   id: 'blue-top',
   title: 'Blue Top',
-  price: 500,
-  currency: Currency.INR,
+  price: 29.99,
+  currency: Currency.USD,
   productUrl: '',
-  source: 'automationexercise.com',
+  source: 'navo-cart.vercel.app',
   imageUrl: '',
 };
 
 const mockProduct2: Product = {
   id: 'men-tshirt',
   title: 'Men Tshirt',
-  price: 400,
-  currency: Currency.INR,
+  price: 19.99,
+  currency: Currency.USD,
   productUrl: '',
-  source: 'automationexercise.com',
+  source: 'navo-cart.vercel.app',
   imageUrl: '',
 };
 
@@ -37,7 +37,7 @@ describe('Cart', () => {
     expect(cart.items[0].product.id).toBe('blue-top');
     expect(cart.items[0].quantity).toBe(1);
     expect(cart.totalItems).toBe(1);
-    expect(cart.subtotal).toBe(500);
+    expect(cart.subtotal).toBe(29.99);
   });
 
   it('addToCart same product twice increments quantity', () => {
@@ -46,7 +46,7 @@ describe('Cart', () => {
     expect(cart.items).toHaveLength(1);
     expect(cart.items[0].quantity).toBe(2);
     expect(cart.totalItems).toBe(2);
-    expect(cart.subtotal).toBe(1000);
+    expect(cart.subtotal).toBe(59.98);
   });
 
   it('addToCart multiple products', () => {
@@ -54,7 +54,7 @@ describe('Cart', () => {
     cart = addToCart(cart, mockProduct2);
     expect(cart.items).toHaveLength(2);
     expect(cart.totalItems).toBe(2);
-    expect(cart.subtotal).toBe(900);
+    expect(cart.subtotal).toBe(49.98);
   });
 
   it('calculateSubtotal with empty cart returns 0', () => {
@@ -64,7 +64,7 @@ describe('Cart', () => {
   it('calculateSubtotal with multiple items', () => {
     let cart = addToCart(createCart(), mockProduct, 2);
     cart = addToCart(cart, mockProduct2, 3);
-    // 500 * 2 + 400 * 3 = 1000 + 1200 = 2200
-    expect(calculateSubtotal(cart)).toBe(2200);
+    // 29.99 * 2 + 19.99 * 3 = 59.98 + 59.97 = 119.95
+    expect(calculateSubtotal(cart)).toBe(119.95);
   });
 });

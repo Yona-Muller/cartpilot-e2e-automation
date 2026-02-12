@@ -28,24 +28,24 @@ afterAll(async () => {
 });
 
 describe('Full E2E Flow', () => {
-  it('searches for products on automationexercise.com', async () => {
+  it('searches for products on navo-cart.vercel.app', async () => {
     // 1. Search for products — the search happens ON the site via browser automation
     const searchRes = await fetch(`${baseUrl}/api/search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: 'top', maxPrice: 1000 }),
+      body: JSON.stringify({ query: 'headphones', maxPrice: 200 }),
     });
 
     expect(searchRes.ok).toBe(true);
     const searchData = await searchRes.json();
     expect(searchData.products.length).toBeGreaterThan(0);
 
-    // Products should have INR prices and automationexercise.com source
+    // Products should have USD prices and navo-cart.vercel.app source
     const product = searchData.products[0];
     expect(product.id).toBeDefined();
     expect(product.title).toBeDefined();
     expect(product.price).toBeGreaterThan(0);
-    expect(product.source).toBe('automationexercise.com');
+    expect(product.source).toBe('navo-cart.vercel.app');
   }, 60000);
 
   it('searches, initiates purchase, and gets screenshot', async () => {
@@ -53,7 +53,7 @@ describe('Full E2E Flow', () => {
     const searchRes = await fetch(`${baseUrl}/api/search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: 'top' }),
+      body: JSON.stringify({ query: 'headphones' }),
     });
 
     expect(searchRes.ok).toBe(true);
@@ -69,7 +69,7 @@ describe('Full E2E Flow', () => {
       body: JSON.stringify({
         productId: product.id,
         productIndex: 0,
-        searchQuery: 'top',
+        searchQuery: 'headphones',
       }),
     });
 
