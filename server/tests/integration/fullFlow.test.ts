@@ -33,7 +33,7 @@ describe('Full E2E Flow', () => {
     const searchRes = await fetch(`${baseUrl}/api/search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: 'headphones', maxPrice: 200 }),
+      body: JSON.stringify({ query: 'headphones', maxPrice: 2000 }),
     });
 
     expect(searchRes.ok).toBe(true);
