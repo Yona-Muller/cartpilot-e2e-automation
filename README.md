@@ -54,36 +54,36 @@ Copy the example file and adjust as needed:
 cp .env.example .env
 ```
 
-| Variable | Default | Description |
-|---|---|---|
-| `PORT` | `3001` | Server port |
-| `NODE_ENV` | `development` | Environment mode |
-| **Target Site** | | |
-| `TARGET_BASE_URL` | `https://navo-cart.vercel.app` | URL of the target e-commerce site |
-| `TARGET_EMAIL` | `cartpilot_test@testmail.com` | Base email for test accounts |
-| `TARGET_PASSWORD` | `CartPilot123!` | Password for test accounts |
-| **Browser** | | |
-| `BROWSER_HEADLESS` | `true` | Set to `false` to see the browser window during automation |
-| `DEFAULT_TIMEOUT_MS` | `30000` | Default wait timeout for selectors (ms) |
-| **Retry** | | |
-| `RETRY_ATTEMPTS` | `3` | Number of retry attempts for flaky operations |
-| `RETRY_BASE_DELAY_MS` | `1000` | Base delay for exponential backoff (ms) |
-| **Screenshots** | | |
-| `SCREENSHOT_DIR` | `./screenshots` | Directory where confirmation screenshots are saved |
-| `LOG_LEVEL` | `info` | Logging level (`debug`, `info`, `warn`, `error`) |
-| **Account (Shipping)** | | |
-| `ACCOUNT_FIRST_NAME` | `Cart` | First name for registration and shipping |
-| `ACCOUNT_LAST_NAME` | `Pilot` | Last name for registration and shipping |
-| `ACCOUNT_ADDRESS` | `123 Automation Ave` | Shipping address |
-| `ACCOUNT_CITY` | `Tel Aviv` | Shipping city |
-| `ACCOUNT_STATE` | `IL` | Shipping state |
-| `ACCOUNT_ZIPCODE` | `6100000` | Shipping ZIP code |
-| `ACCOUNT_COUNTRY` | `US` | Shipping country |
-| **Payment** | | |
-| `PAYMENT_NAME_ON_CARD` | `Cart Pilot` | Name on credit card |
-| `PAYMENT_CARD_NUMBER` | `4111111111111111` | Test credit card number |
-| `PAYMENT_CVV` | `123` | Card CVV |
-| `PAYMENT_EXPIRY` | `12/30` | Card expiry (MM/YY) |
+| Variable               | Default                        | Description                                                |
+| ---------------------- | ------------------------------ | ---------------------------------------------------------- |
+| `PORT`                 | `3001`                         | Server port                                                |
+| `NODE_ENV`             | `development`                  | Environment mode                                           |
+| **Target Site**        |                                |                                                            |
+| `TARGET_BASE_URL`      | `https://navo-cart.vercel.app` | URL of the target e-commerce site                          |
+| `TARGET_EMAIL`         | `cartpilot_test@testmail.com`  | Base email for test accounts                               |
+| `TARGET_PASSWORD`      | `CartPilot123!`                | Password for test accounts                                 |
+| **Browser**            |                                |                                                            |
+| `BROWSER_HEADLESS`     | `true`                         | Set to `false` to see the browser window during automation |
+| `DEFAULT_TIMEOUT_MS`   | `30000`                        | Default wait timeout for selectors (ms)                    |
+| **Retry**              |                                |                                                            |
+| `RETRY_ATTEMPTS`       | `3`                            | Number of retry attempts for flaky operations              |
+| `RETRY_BASE_DELAY_MS`  | `1000`                         | Base delay for exponential backoff (ms)                    |
+| **Screenshots**        |                                |                                                            |
+| `SCREENSHOT_DIR`       | `./screenshots`                | Directory where confirmation screenshots are saved         |
+| `LOG_LEVEL`            | `info`                         | Logging level (`debug`, `info`, `warn`, `error`)           |
+| **Account (Shipping)** |                                |                                                            |
+| `ACCOUNT_FIRST_NAME`   | `Cart`                         | First name for registration and shipping                   |
+| `ACCOUNT_LAST_NAME`    | `Pilot`                        | Last name for registration and shipping                    |
+| `ACCOUNT_ADDRESS`      | `123 Automation Ave`           | Shipping address                                           |
+| `ACCOUNT_CITY`         | `Tel Aviv`                     | Shipping city                                              |
+| `ACCOUNT_STATE`        | `IL`                           | Shipping state                                             |
+| `ACCOUNT_ZIPCODE`      | `6100000`                      | Shipping ZIP code                                          |
+| `ACCOUNT_COUNTRY`      | `US`                           | Shipping country                                           |
+| **Payment**            |                                |                                                            |
+| `PAYMENT_NAME_ON_CARD` | `Cart Pilot`                   | Name on credit card                                        |
+| `PAYMENT_CARD_NUMBER`  | `4111111111111111`             | Test credit card number                                    |
+| `PAYMENT_CVV`          | `123`                          | Card CVV                                                   |
+| `PAYMENT_EXPIRY`       | `12/30`                        | Card expiry (MM/YY)                                        |
 
 ## Running the Project
 
@@ -262,13 +262,13 @@ npm run test:watch -w server
 
 ### Test Coverage
 
-| Category | File | What's Tested |
-|---|---|---|
-| **Unit** | `priceParser.test.ts` | USD price parsing (`$29.99`, `$1,299.99`, edge cases) |
-| **Unit** | `Product.test.ts` | Product normalization (price as float, currency=USD), filtering, selection policies (CHEAPEST, USER_SELECTED) |
-| **Unit** | `Cart.test.ts` | Cart creation, add items, quantity increment, subtotal calculation |
-| **Unit** | `retry.test.ts` | Retry with exponential backoff, max attempts, retryable errors |
-| **Integration** | `fullFlow.test.ts` | Full E2E: search products on site, verify source/price; Full purchase flow with SSE tracking + screenshot verification |
+| Category        | File                  | What's Tested                                                                                                          |
+| --------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Unit**        | `priceParser.test.ts` | USD price parsing (`$29.99`, `$1,299.99`, edge cases)                                                                  |
+| **Unit**        | `Product.test.ts`     | Product normalization (price as float, currency=USD), filtering, selection policies (CHEAPEST, USER_SELECTED)          |
+| **Unit**        | `Cart.test.ts`        | Cart creation, add items, quantity increment, subtotal calculation                                                     |
+| **Unit**        | `retry.test.ts`       | Retry with exponential backoff, max attempts, retryable errors                                                         |
+| **Integration** | `fullFlow.test.ts`    | Full E2E: search products on site, verify source/price; Full purchase flow with SSE tracking + screenshot verification |
 
 ## Project Structure
 
